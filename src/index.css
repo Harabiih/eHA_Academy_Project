@@ -1,0 +1,330 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --max-width: 1200px;
+
+  /* --- EHA BRAND PALETTE --- */
+  --eha-primary: #0093FF; /* Official EHA Azure Radiance */
+  --eha-dark: #0074CB;    /* Lochmara Blue for hover/depth */
+  --eha-deep: #002D72;    /* Deep Corporate Blue */
+  --sky-light: #e6f7ff;   /* Light background tint */
+
+  /* Status colors */
+  --ok: #10b981;
+  --low: #f59e0b;
+  --critical: #ef4444;
+  --danger: #dc2626;
+
+  /* Shadows (Tinted Blue) */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 147, 255, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 147, 255, 0.1), 0 2px 4px -1px rgba(0, 147, 255, 0.06);
+  --shadow-lg: 0 10px 25px -3px rgba(0, 147, 255, 0.1), 0 4px 6px -2px rgba(0, 147, 255, 0.05);
+  --shadow-accent: 0 4px 14px 0 rgba(0, 147, 255, 0.39);
+}
+
+/* Light theme - EHA Blue Background */
+.light-theme {
+  /* Gradient from EHA Blue top to white bottom */
+  --bg: linear-gradient(180deg, #e6f7ff 0%, #ffffff 100%); 
+  --surface: rgba(255, 255, 255, 0.95);
+  --surface-border: #e0f2fe;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --accent: var(--eha-primary);
+  --input-bg: #f0f9ff;
+  --input-border: #bae6fd;
+  --table-hover: #f0f9ff;
+}
+
+/* Dark theme - Deep EHA Navy Background */
+.dark-theme {
+  --bg: linear-gradient(180deg, #021024 0%, #061c38 100%);
+  --surface: rgba(10, 30, 60, 0.75); /* Glassy Deep Blue */
+  --surface-border: #1e3a8a;
+  --text: #e0f2fe;
+  --text-muted: #94a3b8;
+  --accent: var(--eha-primary);
+  --input-bg: #0f2744;
+  --input-border: #1e40af;
+  --table-hover: #172e4d;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  background-attachment: fixed; /* Keeps gradient in place while scrolling */
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.app-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+/* --- Header --- */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  /* EHA Blue Gradient Text */
+  background: linear-gradient(135deg, var(--eha-primary), var(--eha-deep));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* --- Buttons --- */
+.btn {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn.primary {
+  background: var(--eha-primary);
+  color: white;
+  box-shadow: var(--shadow-accent);
+}
+
+.btn.primary:hover {
+  background: var(--eha-dark);
+  box-shadow: 0 6px 20px rgba(0, 147, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn.danger {
+  background: var(--danger);
+  color: white;
+  box-shadow: 0 4px 14px 0 rgba(220, 38, 38, 0.39);
+}
+
+.btn.danger:hover {
+  background: #b91c1c;
+}
+
+/* --- Layout --- */
+.main-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* --- Surfaces (Glassmorphism) --- */
+.product-form,
+.inventory {
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--surface-border);
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* --- Form --- */
+.product-form h3 {
+  margin: 0 0 20px 0;
+  color: var(--accent); /* EHA Blue */
+  font-size: 1.25rem;
+}
+
+.product-form label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.product-form input,
+.product-form select,
+.controls input {
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.product-form input:focus,
+.product-form select:focus,
+.controls input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0, 147, 255, 0.15); /* EHA Blue glow */
+  background: var(--surface);
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+}
+
+.row > div {
+  flex: 1;
+}
+
+/* --- Inventory Section --- */
+.controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+.inventory-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.inventory-table th {
+  padding: 16px;
+  text-align: left;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom: 2px solid var(--input-border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  /* Add subtle blur to header */
+  backdrop-filter: blur(12px);
+}
+
+.inventory-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--input-border);
+  font-size: 0.95rem;
+  vertical-align: middle;
+}
+
+.inventory-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.inventory-table tbody tr:hover {
+  background: var(--table-hover);
+}
+
+.inventory-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* --- Status Badges --- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.badge::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background-color: currentColor;
+}
+
+.badge.ok {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--ok);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.badge.low {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--low);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.badge.critical {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--critical);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.footer {
+  margin-top: 40px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+@media (max-width: 900px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
