@@ -1,12 +1,25 @@
-import { useEffect, useState } from 'react'
-import { saveAs } from 'file-saver'
+/**
+ * useInventory.js - Custom Hook for Inventory Management
+ * 
+ * This hook manages all inventory-related state and operations including:
+ * - Loading/saving data from/to localStorage
+ * - CRUD operations (Create, Read, Update, Delete)
+ * - Sample data import
+ * - CSV export functionality
+ * 
+ * @returns {Object} Inventory state and management functions
+ */
 
-const DB_NAME = 'eha_inventory_db'
-const STORE_NAME = 'eha_inventory_store'
-const VERSION = 1
+import { useEffect, useState } from 'react';
 
-// sample data
-const sample = [
+// LocalStorage key for persisting inventory data
+const STORAGE_KEY = 'eha_inventory_v2';
+
+/**
+ * Sample inventory data for demonstration purposes
+ * Contains various medication types with different stock levels
+ */
+const sampleData = [
   {
     id: 1,
     name: 'Paracetamol 500mg',
@@ -16,7 +29,8 @@ const sample = [
     location: 'Main Store',
     unitPrice: 0.05,
     qty: 150,
-    reorderLevel: 50
+    reorderLevel: 50,
+    category: 'Analgesics'
   },
   {
     id: 2,
@@ -27,7 +41,8 @@ const sample = [
     location: 'Main Store',
     unitPrice: 0.12,
     qty: 25,
-    reorderLevel: 40
+    reorderLevel: 40,
+    category: 'Antibiotics'
   },
   {
     id: 3,
@@ -38,120 +53,190 @@ const sample = [
     location: 'Cold Room',
     unitPrice: 15.0,
     qty: 8,
-    reorderLevel: 10
+    reorderLevel: 10,
+    category: 'Diabetes Care'
+  },
+  {
+    id: 4,
+    name: 'Ibuprofen 400mg',
+    batch: 'D445',
+    expiry: '2026-06-15',
+    supplier: 'PharmaSupply Ltd',
+    location: 'Main Store',
+    unitPrice: 0.08,
+    qty: 0,
+    reorderLevel: 60,
+    category: 'Analgesics'
+  },
+  {
+    id: 5,
+    name: 'Metformin 850mg',
+    batch: 'E789',
+    expiry: '2025-12-20',
+    supplier: 'Diabetes Solutions Inc',
+    location: 'Main Store',
+    unitPrice: 0.15,
+    qty: 95,
+    reorderLevel: 50,
+    category: 'Diabetes Care'
+  },
+  {
+    id: 6,
+    name: 'Aspirin 75mg',
+    batch: 'F321',
+    expiry: '2026-09-30',
+    supplier: 'CardioMed Supplies',
+    location: 'Main Store',
+    unitPrice: 0.03,
+    qty: 200,
+    reorderLevel: 100,
+    category: 'Cardiovascular'
   }
-]
+];
 
+/**
+ * Main inventory management hook
+ */
 export default function useInventory() {
-  const [db, setDb] = useState(null)
-  const [items, setItems] = useState([])
+  // State to store inventory items
+  const [items, setItems] = useState([]);
 
-  // ---------------------------
-  // INITIALIZE DATABASE
-  // ---------------------------
+  /**
+   * Effect: Load inventory data from localStorage on component mount
+   * Runs once when the component first renders
+   */
   useEffect(() => {
-    const request = indexedDB.open(DB_NAME, VERSION)
-
-    request.onupgradeneeded = (event) => {
-      const database = event.target.result
-      if (!database.objectStoreNames.contains(STORE_NAME)) {
-        database.createObjectStore(STORE_NAME, { keyPath: 'id' })
+    const stored = localStorage.getItem(STORAGE_KEY);
+    
+    if (stored) {
+      try {
+        const parsedData = JSON.parse(stored);
+        setItems(parsedData);
+      } catch (error) {
+        console.error('Failed to parse inventory data from localStorage:', error);
+        setItems([]);
       }
+    } else {
+      // No data in localStorage, start with empty inventory
+      setItems([]);
     }
+  }, []); // Empty dependency array = run once on mount
 
-    request.onsuccess = (event) => {
-      setDb(event.target.result)
-    }
-
-    request.onerror = () => {
-      console.error('Failed to open IndexedDB')
-    }
-  }, [])
-
-  // ---------------------------
-  // LOAD ALL ITEMS ON DB READY
-  // ---------------------------
+  /**
+   * Effect: Persist inventory data to localStorage whenever items change
+   * This ensures data survives page refreshes
+   */
   useEffect(() => {
-    if (!db) return
-    const tx = db.transaction(STORE_NAME, 'readonly')
-    const store = tx.objectStore(STORE_NAME)
-    const req = store.getAll()
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+      console.error('Failed to save inventory data to localStorage:', error);
+    }
+  }, [items]); // Run whenever items array changes
 
-    req.onsuccess = () => setItems(req.result)
-  }, [db])
-
-  // ---------------------------
-  // CRUD FUNCTIONS
-  // ---------------------------
-
+  /**
+   * Add a new item to the inventory
+   * Generates a unique ID based on current timestamp
+   * 
+   * @param {Object} item - The item to add (without id)
+   */
   const addItem = (item) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite')
-    const store = tx.objectStore(STORE_NAME)
-    const newItem = { ...item, id: Date.now() }
+    const newItem = {
+      ...item,
+      id: Date.now() // Simple ID generation using timestamp
+    };
+    
+    // Add new item to the beginning of the array
+    setItems((prevItems) => [newItem, ...prevItems]);
+  };
 
-    store.add(newItem)
-
-    tx.oncomplete = () => {
-      setItems((prev) => [newItem, ...prev])
-    }
-  }
-
+  /**
+   * Update an existing inventory item
+   * 
+   * @param {number} id - The ID of the item to update
+   * @param {Object} updates - Object containing fields to update
+   */
   const updateItem = (id, updates) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite')
-    const store = tx.objectStore(STORE_NAME)
-
-    const updated = items.find((i) => i.id === id)
-    const updatedItem = { ...updated, ...updates }
-
-    store.put(updatedItem)
-
-    tx.oncomplete = () => {
-      setItems((prev) =>
-        prev.map((i) => (i.id === id ? updatedItem : i))
+    setItems((prevItems) =>
+      prevItems.map((item) =>
+        item.id === id 
+          ? { ...item, ...updates } // Merge updates into existing item
+          : item // Keep other items unchanged
       )
-    }
-  }
+    );
+  };
 
+  /**
+   * Delete an item from the inventory
+   * 
+   * @param {number} id - The ID of the item to delete
+   */
   const deleteItem = (id) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite')
-    const store = tx.objectStore(STORE_NAME)
+    setItems((prevItems) => 
+      prevItems.filter((item) => item.id !== id)
+    );
+  };
 
-    store.delete(id)
-
-    tx.oncomplete = () => {
-      setItems((prev) => prev.filter((i) => i.id !== id))
-    }
-  }
-
-  // ---------------------------
-  // IMPORT SAMPLE DATA
-  // ---------------------------
+  /**
+   * Import sample data into the inventory
+   * Replaces current inventory with predefined sample data
+   * Useful for testing and demonstration purposes
+   */
   const importSampleData = () => {
-    const tx = db.transaction(STORE_NAME, 'readwrite')
-    const store = tx.objectStore(STORE_NAME)
+    setItems(sampleData);
+  };
 
-    sample.forEach((item) => store.put(item))
-
-    tx.oncomplete = () => setItems(sample)
-  }
-
-  // ---------------------------
-  // EXPORT CSV
-  // ---------------------------
+  /**
+   * Export inventory data to CSV file
+   * Creates a downloadable CSV file with all inventory items
+   */
   const exportCSV = () => {
-    if (!items.length) return
+    // Check if there's data to export
+    if (!items || items.length === 0) {
+      alert('No items to export. Add some products first!');
+      return;
+    }
 
-    const header = Object.keys(items[0])
-    const rows = [header.join(',')]
+    try {
+      // Get column headers from first item's keys
+      const headers = Object.keys(items[0]);
+      
+      // Create CSV content
+      const csvRows = [
+        // Header row
+        headers.join(','),
+        // Data rows - wrap each value in quotes to handle commas
+        ...items.map(item =>
+          headers.map(header => `"${String(item[header] ?? '')}"`).join(',')
+        )
+      ];
 
-    items.forEach((row) => {
-      rows.push(header.map((h) => `"${row[h] ?? ''}"`).join(','))
-    })
+      const csvContent = csvRows.join('\n');
 
-    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' })
-    saveAs(blob, 'eha_inventory.csv')
-  }
+      // Create blob and download link
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      
+      // Set filename with current date
+      const date = new Date().toISOString().split('T')[0];
+      link.href = url;
+      link.download = `eha_inventory_${date}.csv`;
+      
+      // Trigger download
+      link.click();
+      
+      // Clean up
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Failed to export CSV:', error);
+      alert('Failed to export data. Please try again.');
+    }
+  };
 
+  /**
+   * Return all state and functions for use in components
+   */
   return {
     items,
     addItem,
@@ -159,5 +244,5 @@ export default function useInventory() {
     deleteItem,
     importSampleData,
     exportCSV
-  }
+  };
 }
